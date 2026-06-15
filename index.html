@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>📚 Judah EduVault – Past Questions Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --purple:#7C3AED; --violet:#A855F7; --pink:#EC4899;
+    --cyan:#06B6D4; --amber:#F59E0B; --green:#10B981;
+    --bg:#0F0B1E; --surface:#1A1433; --card:#221A45;
+    --border:#2E2560; --text:#EDE9FE; --muted:#9D8FCC;
+    --error:#F87171; --radius:14px; --r-sm:8px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+  .page{display:none;min-height:100vh;}
+  .page.active{display:flex;flex-direction:column;}
+
+  .grad{background:linear-gradient(90deg,var(--violet),var(--pink),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+  nav{display:flex;align-items:center;justify-content:space-between;padding:18px 36px;background:rgba(15,11,30,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
+  .logo{font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800;background:linear-gradient(135deg,var(--violet),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .nav-actions{display:flex;gap:12px;align-items:center;}
+  .nav-user{font-size:.85rem;color:var(--muted);}
+
+  .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border-radius:var(--r-sm);font-family:'Inter',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;text-decoration:none;}
+  .btn-primary{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;box-shadow:0 4px 20px rgba(124,58,237,.35);}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(124,58,237,.5);}
+  .btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text);}
+  .btn-outline:hover{border-color:var(--violet);color:var(--violet);}
+  .btn-danger{background:linear-gradient(135deg,#DC2626,#F87171);color:#fff;}
+  .btn-green{background:linear-gradient(135deg,var(--green),#34D399);color:#fff;box-shadow:0 4px 16px rgba(16,185,129,.3);}
+  .btn-green:hover{transform:translateY(-2px);}
+  .btn-amber{background:linear-gradient(135deg,var(--amber),#FCD34D);color:#1a1a1a;}
+  .btn-sm{padding:7px 14px;font-size:.8rem;border-radius:6px;}
+
+  /* AUTH */
+  .auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px;background:radial-gradient(ellipse at 30% 20%,rgba(124,58,237,.18) 0%,transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(236,72,153,.12) 0%,transparent 60%);}
+  .auth-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:48px 44px;width:100%;max-width:440px;box-shadow:0 24px 64px rgba(0,0,0,.5);}
+  .auth-title{font-family:'Sora',sans-serif;font-size:1.9rem;font-weight:800;margin-bottom:6px;}
+  .auth-sub{color:var(--muted);font-size:.9rem;margin-bottom:32px;}
+  .form-group{margin-bottom:20px;}
+  label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:8px;letter-spacing:.04em;text-transform:uppercase;}
+  input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;padding:13px 16px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-size:.92rem;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s;}
+  input:focus,select:focus,textarea:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(168,85,247,.15);}
+  textarea{resize:vertical;min-height:80px;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  .msg{font-size:.82rem;margin-top:14px;padding:10px 14px;border-radius:var(--r-sm);}
+  .msg-error{background:rgba(248,113,113,.1);color:var(--error);border:1px solid rgba(248,113,113,.25);}
+  .msg-success{background:rgba(16,185,129,.1);color:#34D399;border:1px solid rgba(16,185,129,.25);}
+  .switch-link{margin-top:22px;text-align:center;font-size:.87rem;color:var(--muted);}
+  .switch-link a{color:var(--violet);font-weight:600;cursor:pointer;text-decoration:none;}
+  .switch-link a:hover{text-decoration:underline;}
+  .divider{border:none;border-top:1px solid var(--border);margin:24px 0;}
+
+  /* HERO */
+  .hero{text-align:center;padding:72px 24px 48px;background:radial-gradient(ellipse at 50% 0%,rgba(124,58,237,.22) 0%,transparent 65%);}
+  .hero-badge{display:inline-block;background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.35);color:var(--violet);font-size:.76rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 14px;border-radius:50px;margin-bottom:22px;}
+  .hero h1{font-family:'Sora',sans-serif;font-size:clamp(2.2rem,5vw,3.6rem);font-weight:800;line-height:1.15;margin-bottom:18px;}
+  .hero p{color:var(--muted);font-size:1.05rem;max-width:540px;margin:0 auto 36px;line-height:1.7;}
+
+  /* SEARCH */
+  .search-wrap{position:relative;max-width:660px;margin:0 auto 16px;}
+  .search-bar{display:flex;align-items:center;background:var(--surface);border-radius:50px;padding:6px 6px 6px 24px;gap:10px;position:relative;}
+  .search-bar::before{content:'';position:absolute;inset:-2px;border-radius:52px;background:linear-gradient(90deg,var(--purple),var(--pink),var(--cyan),var(--amber),var(--purple));background-size:200% 200%;animation:rainbowSpin 4s linear infinite;z-index:-1;}
+  @keyframes rainbowSpin{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+  .search-icon{font-size:1.1rem;color:var(--muted);flex-shrink:0;}
+  #searchInput{flex:1;background:transparent;border:none;color:var(--text);font-size:1rem;outline:none;padding:10px 0;}
+  #searchInput::placeholder{color:var(--muted);}
+  .search-btn{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;border:none;padding:12px 28px;border-radius:40px;font-weight:700;font-size:.9rem;cursor:pointer;transition:transform .2s;flex-shrink:0;}
+  .search-btn:hover{transform:scale(1.04);}
+  .filter-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:48px;}
+  .filter-row select{background:var(--surface);border:1.5px solid var(--border);color:var(--text);padding:9px 16px;border-radius:50px;font-size:.85rem;cursor:pointer;width:auto;}
+
+  /* STATS */
+  .stats{display:flex;justify-content:center;gap:40px;flex-wrap:wrap;margin-bottom:56px;}
+  .stat{text-align:center;}
+  .stat-num{font-family:'Sora',sans-serif;font-size:2rem;font-weight:800;}
+  .stat-label{font-size:.8rem;color:var(--muted);margin-top:2px;}
+
+  /* GRID */
+  .section{padding:0 32px 64px;max-width:1200px;margin:0 auto;width:100%;}
+  .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+  .section-title{font-family:'Sora',sans-serif;font-size:1.25rem;font-weight:700;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;}
+  .q-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;transition:transform .2s,border-color .2s,box-shadow .2s;}
+  .q-card:hover{transform:translateY(-4px);border-color:var(--violet);box-shadow:0 8px 32px rgba(124,58,237,.2);}
+  .q-card.admin-card{border-color:rgba(245,158,11,.2);}
+  .q-tag{display:inline-block;padding:3px 10px;border-radius:4px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px;}
+  .tag-sci{background:rgba(6,182,212,.15);color:var(--cyan);}
+  .tag-arts{background:rgba(236,72,153,.15);color:var(--pink);}
+  .tag-comm{background:rgba(245,158,11,.15);color:var(--amber);}
+  .tag-eng{background:rgba(124,58,237,.15);color:var(--violet);}
+  .tag-med{background:rgba(16,185,129,.15);color:var(--green);}
+  .tag-law{background:rgba(239,68,68,.15);color:#F87171;}
+  .tag-edu{background:rgba(99,102,241,.15);color:#818CF8;}
+  .tag-other{background:rgba(107,114,128,.15);color:#9CA3AF;}
+  .q-title{font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;margin-bottom:6px;line-height:1.4;}
+  .q-meta{font-size:.8rem;color:var(--muted);margin-bottom:16px;}
+  .q-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .q-year{font-size:.78rem;font-weight:600;background:rgba(168,85,247,.12);color:var(--violet);padding:3px 10px;border-radius:4px;}
+  .q-actions{display:flex;gap:6px;}
+
+  /* UPLOAD ZONE */
+  .upload-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:32px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative;}
+  .upload-zone:hover,.upload-zone.drag{border-color:var(--violet);background:rgba(168,85,247,.05);}
+  .upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+  .upload-icon{font-size:2.5rem;margin-bottom:10px;}
+  .upload-label{font-weight:600;color:var(--text);margin-bottom:4px;}
+  .upload-hint{font-size:.8rem;color:var(--muted);}
+  .file-preview{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 14px;margin-top:12px;}
+  .file-preview-name{flex:1;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .file-preview-size{font-size:.78rem;color:var(--muted);}
+
+  /* ADMIN */
+  .admin-header{background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(236,72,153,.08));border-bottom:1px solid rgba(245,158,11,.2);padding:20px 36px;display:flex;align-items:center;gap:16px;}
+  .admin-badge{background:linear-gradient(135deg,var(--amber),#FCD34D);color:#1a1a1a;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:4px;letter-spacing:.08em;text-transform:uppercase;}
+  .admin-wrap{padding:32px;max-width:1100px;margin:0 auto;width:100%;}
+  .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;}
+  .panel-title{font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+  .admin-list{display:flex;flex-direction:column;gap:12px;max-height:540px;overflow-y:auto;padding-right:4px;}
+  .admin-list::-webkit-scrollbar{width:4px;}
+  .admin-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+  .admin-q-row{background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:14px 16px;display:flex;align-items:center;gap:12px;}
+  .admin-q-info{flex:1;min-width:0;}
+  .admin-q-title{font-size:.88rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:3px;}
+  .admin-q-sub{font-size:.75rem;color:var(--muted);}
+  .stat-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px;}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:16px;text-align:center;}
+  .stat-card-num{font-family:'Sora',sans-serif;font-size:1.6rem;font-weight:800;}
+  .stat-card-lbl{font-size:.75rem;color:var(--muted);margin-top:2px;}
+
+  /* EMPTY */
+  .empty{text-align:center;padding:64px 24px;color:var(--muted);}
+  .empty-icon{font-size:3rem;margin-bottom:16px;}
+
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .modal-overlay.hidden{display:none;}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,.6);}
+  .modal-title{font-family:'Sora',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:20px;}
+
+  /* TOAST */
+  #toast{position:fixed;bottom:32px;right:32px;background:var(--surface);border:1px solid var(--green);color:#34D399;padding:14px 22px;border-radius:var(--r-sm);font-size:.88rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4);transform:translateY(20px);opacity:0;transition:all .3s;z-index:9999;pointer-events:none;}
+  #toast.show{transform:translateY(0);opacity:1;}
+
+  footer{margin-top:auto;text-align:center;padding:28px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--border);}
+
+  @media(max-width:768px){
+    .admin-grid{grid-template-columns:1fr;}
+    .form-row,.form-row-3{grid-template-columns:1fr;}
+    .stat-cards{grid-template-columns:1fr 1fr;}
+  }
+  @media(max-width:600px){
+    .auth-card{padding:32px 24px;}
+    nav{padding:14px 20px;}
+    .section,.admin-wrap{padding:0 16px 48px;}
+    .stats{gap:24px;}
+    .admin-header{padding:16px 20px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="loginPage" class="page active">
+  <nav><span class="logo">📚 EduVault</span></nav>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-title"><span class="grad">Welcome back</span></div>
+      <div class="auth-sub">Sign in to access your past questions library.</div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="student@university.edu"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password"/>
+      </div>
+      <div id="loginMsg"></div><br/>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;" onclick="handleLogin()">🔐 Sign In</button>
+      <hr class="divider"/>
+      <div class="switch-link">Don't have an account? <a onclick="showPage('signupPage')">Create one free →</a></div>
+      <div class="switch-link" style="margin-top:10px;">Are you an admin? <a onclick="showPage('adminLoginPage')">Admin login →</a></div>
+    </div>
+  </div>
+  <footer>© 2025 EduVault — Empowering Students with Knowledge</footer>
+</div>
+
+<!-- ══════════ SIGNUP ══════════ -->
+<div id="signupPage" class="page">
+  <nav><span class="logo">📚 EduVault</span></nav>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-title"><span class="grad">Join EduVault</span></div>
+      <div class="auth-sub">Create a free account and start accessing thousands of past questions.</div>
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" id="signupFirst" placeholder="Ada"/></div>
+        <div class="form-group"><label>Last Name</label><input type="text" id="signupLast" placeholder="Okonkwo"/></div>
+      </div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="signupEmail" placeholder="student@university.edu"/></div>
+      <div class="form-group"><label>University / School</label><input type="text" id="signupSchool" placeholder="University of Lagos"/></div>
+      <div class="form-group">
+        <label>Department</label>
+        <select id="signupDept">
+          <option value="">Select department…</option>
+          <option>Sciences</option><option>Engineering & Technology</option>
+          <option>Arts & Humanities</option><option>Commerce & Business</option>
+          <option>Medicine & Health Sciences</option><option>Law</option><option>Education</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Password</label><input type="password" id="signupPassword" placeholder="Min. 6 characters"/></div>
+      <div id="signupMsg"></div><br/>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;" onclick="handleSignup()">🚀 Create My Account</button>
+      <hr class="divider"/>
+      <div class="switch-link">Already have an account? <a onclick="showPage('loginPage')">Sign in →</a></div>
+    </div>
+  </div>
+  <footer>© 2025 EduVault — Empowering Students with Knowledge</footer>
+</div>
+
+<!-- ══════════ ADMIN LOGIN ══════════ -->
+<div id="adminLoginPage" class="page">
+  <nav><span class="logo">📚 EduVault</span></nav>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-title">🛡️ <span class="grad">Admin Login</span></div>
+      <div class="auth-sub">Enter your admin credentials to manage past questions.</div>
+      <div class="form-group"><label>Admin Email</label><input type="email" id="adminEmail" placeholder="admin@eduvault.com"/></div>
+      <div class="form-group"><label>Admin Password</label><input type="password" id="adminPassword" placeholder="Admin password"/></div>
+      <div id="adminLoginMsg"></div><br/>
+      <button class="btn btn-amber" style="width:100%;justify-content:center;padding:14px;" onclick="handleAdminLogin()">🛡️ Enter Admin Panel</button>
+      <hr class="divider"/>
+      <div class="switch-link"><a onclick="showPage('loginPage')">← Back to student login</a></div>
+      <div style="margin-top:14px;padding:10px 14px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:var(--r-sm);font-size:.78rem;color:var(--muted);">
+        Default admin: <strong style="color:var(--amber)">admin@eduvault.com</strong> / <strong style="color:var(--amber)">admin123</strong>
+      </div>
+    </div>
+  </div>
+  <footer>© 2025 EduVault</footer>
+</div>
+
+<!-- ══════════ STUDENT DASHBOARD ══════════ -->
+<div id="dashPage" class="page">
+  <nav>
+    <span class="logo">📚Judah EduVault</span>
+    <div class="nav-actions">
+      <span class="nav-user" id="navUser">👋 Hello, Student</span>
+      <button class="btn btn-danger btn-sm" onclick="handleLogout()">⏻ Logout</button>
+    </div>
+  </nav>
+  <div class="hero">
+    <div class="hero-badge">🎓 Student Past Questions Portal</div>
+    <h1>Find <span class="grad">Any Past Question</span><br/>In Seconds</h1>
+    <p>Search thousands of exam papers across all departments, courses, and years. Download instantly — no hassle.</p>
+    <div class="search-wrap">
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search by course, subject, or year…" oninput="filterQuestions()" onkeydown="if(event.key==='Enter')filterQuestions()"/>
+        <button class="search-btn" onclick="filterQuestions()">Search</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <select id="filterDept" onchange="filterQuestions()">
+        <option value="">All Departments</option>
+        <option value="sci">Sciences</option><option value="eng">Engineering</option>
+        <option value="arts">Arts</option><option value="comm">Commerce</option>
+        <option value="med">Medicine</option><option value="law">Law</option>
+        <option value="edu">Education</option><option value="other">Other</option>
+      </select>
+      <select id="filterYear" onchange="filterQuestions()">
+        <option value="">All Years</option>
+        <option>2025</option><option>2024</option><option>2023</option>
+        <option>2022</option><option>2021</option><option>2020</option>
+        <option>2019</option><option>2018</option>
+      </select>
+      <select id="filterType" onchange="filterQuestions()">
+        <option value="">All Types</option>
+        <option value="exam">Final Exam</option>
+        <option value="test">Mid-Semester Test</option>
+        <option value="quiz">Quiz</option>
+      </select>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-num grad" id="statTotal">0</div><div class="stat-label">Past Questions</div></div>
+      <div class="stat"><div class="stat-num grad" id="statUploaded">0</div><div class="stat-label">Uploaded by Admin</div></div>
+      <div class="stat"><div class="stat-num grad" id="statDepts">8</div><div class="stat-label">Departments</div></div>
+      <div class="stat"><div class="stat-num grad">Free</div><div class="stat-label">Always</div></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">📄 Available Past Questions</div>
+      <span id="resultCount" style="font-size:.85rem;color:var(--muted);"></span>
+    </div>
+    <div class="grid" id="questionsGrid"></div>
+    <div class="empty" id="emptyState" style="display:none;">
+      <div class="empty-icon">🔎</div>
+      <div style="font-size:1.1rem;font-weight:600;color:var(--text);margin-bottom:6px;">No results found</div>
+      <div>Try a different search term or clear the filters.</div>
+    </div>
+  </div>
+  <footer>© 2025 EduVault — Built with ❤️ for students everywhere</footer>
+</div>
+
+<!-- ══════════ ADMIN DASHBOARD ══════════ -->
+<div id="adminPage" class="page">
+  <nav>
+    <span class="logo">📚 EduVault</span>
+    <div class="nav-actions">
+      <span class="admin-badge">Admin</span>
+      <button class="btn btn-danger btn-sm" onclick="handleAdminLogout()">⏻ Logout</button>
+    </div>
+  </nav>
+
+  <div class="admin-header">
+    <div>
+      <div style="font-family:'Sora',sans-serif;font-size:1.3rem;font-weight:800;">Admin Panel</div>
+      <div style="font-size:.85rem;color:var(--muted);margin-top:2px;">Upload and manage past questions for students</div>
+    </div>
+  </div>
+
+  <div class="admin-wrap">
+    <!-- Stat Cards -->
+    <div class="stat-cards">
+      <div class="stat-card"><div class="stat-card-num grad" id="aStatTotal">0</div><div class="stat-card-lbl">Total Questions</div></div>
+      <div class="stat-card"><div class="stat-card-num" style="color:var(--amber)" id="aStatMine">0</div><div class="stat-card-lbl">You Uploaded</div></div>
+      <div class="stat-card"><div class="stat-card-num" style="color:var(--cyan)" id="aStatUsers">0</div><div class="stat-card-lbl">Registered Students</div></div>
+    </div>
+
+    <div class="admin-grid">
+      <!-- UPLOAD FORM -->
+      <div class="panel">
+        <div class="panel-title">➕ Upload New Past Question</div>
+        <div class="form-group">
+          <label>Question Title</label>
+          <input type="text" id="uTitle" placeholder="e.g. Introduction to Calculus"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Course Code</label>
+            <input type="text" id="uCourse" placeholder="e.g. MTH 101"/>
+          </div>
+          <div class="form-group">
+            <label>Year</label>
+            <input type="number" id="uYear" placeholder="2024" min="2000" max="2099"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Department</label>
+            <select id="uDept">
+              <option value="">Select…</option>
+              <option value="sci">Sciences</option>
+              <option value="eng">Engineering</option>
+              <option value="arts">Arts & Humanities</option>
+              <option value="comm">Commerce & Business</option>
+              <option value="med">Medicine & Health</option>
+              <option value="law">Law</option>
+              <option value="edu">Education</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Type</label>
+            <select id="uType">
+              <option value="exam">Final Exam</option>
+              <option value="test">Mid-Semester Test</option>
+              <option value="quiz">Quiz</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description (optional)</label>
+          <textarea id="uDesc" placeholder="Brief description of the past question…"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Upload PDF File</label>
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="fileInput" accept=".pdf,.doc,.docx" onchange="handleFileSelect(event)"/>
+            <div class="upload-icon">📁</div>
+            <div class="upload-label">Click or drag & drop your file here</div>
+            <div class="upload-hint">Supports PDF, DOC, DOCX</div>
+          </div>
+          <div id="filePreview" style="display:none;" class="file-preview">
+            <span>📄</span>
+            <span class="file-preview-name" id="filePreviewName"></span>
+            <span class="file-preview-size" id="filePreviewSize"></span>
+            <button class="btn btn-sm" style="background:transparent;color:var(--error);border:none;cursor:pointer;padding:2px 6px;" onclick="clearFile()">✕</button>
+          </div>
+        </div>
+        <div id="uploadMsg"></div>
+        <br/>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;" onclick="handleUpload()">
+          ⬆️ Upload Past Question
+        </button>
+      </div>
+
+      <!-- MANAGE LIST -->
+      <div class="panel">
+        <div class="panel-title">📋 All Uploaded Questions
+          <span id="adminListCount" style="font-size:.8rem;color:var(--muted);font-weight:400;margin-left:4px;"></span>
+        </div>
+        <div class="admin-list" id="adminList">
+          <div class="empty" style="padding:40px 0;"><div class="empty-icon">📭</div><div>No questions uploaded yet.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>© 2025 EduVault Admin Panel</footer>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay hidden" id="editModal">
+  <div class="modal">
+    <div class="modal-title">✏️ Edit Past Question</div>
+    <input type="hidden" id="editId"/>
+    <div class="form-group"><label>Title</label><input type="text" id="editTitle"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>Course Code</label><input type="text" id="editCourse"/></div>
+      <div class="form-group"><label>Year</label><input type="number" id="editYear"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Department</label>
+        <select id="editDept">
+          <option value="sci">Sciences</option><option value="eng">Engineering</option>
+          <option value="arts">Arts & Humanities</option><option value="comm">Commerce & Business</option>
+          <option value="med">Medicine & Health</option><option value="law">Law</option>
+          <option value="edu">Education</option><option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="editType">
+          <option value="exam">Final Exam</option>
+          <option value="test">Mid-Semester Test</option>
+          <option value="quiz">Quiz</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>Description</label><textarea id="editDesc"></textarea></div>
+    <div style="display:flex;gap:12px;margin-top:8px;">
+      <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="saveEdit()">💾 Save Changes</button>
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── CONSTANTS ──
+const ADMIN_EMAIL = 'admin@eduvault.com';
+const ADMIN_PASS  = 'admin123';
+
+const tagMap   = {sci:'tag-sci',eng:'tag-eng',arts:'tag-arts',comm:'tag-comm',med:'tag-med',law:'tag-law',edu:'tag-edu',other:'tag-other'};
+const deptLabel= {sci:'Sciences',eng:'Engineering',arts:'Arts',comm:'Commerce',med:'Medicine',law:'Law',edu:'Education',other:'Other'};
+const typeIcon = {exam:'📝',test:'📋',quiz:'⚡'};
+
+// ── STATE ──
+let users        = JSON.parse(localStorage.getItem('edu_users')    || '[]');
+let currentUser  = JSON.parse(localStorage.getItem('edu_current')  || 'null');
+let adminLogged  = localStorage.getItem('edu_admin') === 'true';
+let uploadedQs   = JSON.parse(localStorage.getItem('edu_questions')|| '[]');
+let selectedFile = null;
+
+// Sample built-in questions (read-only)
+const builtinQs = [
+  {id:'b1',title:"Introduction to Calculus & Differential Equations",course:"MTH 101",dept:"sci",year:"2024",type:"exam",desc:"",builtin:true,fileData:null},
+  {id:'b2',title:"Organic Chemistry I — Functional Groups & Reactions",course:"CHM 202",dept:"sci",year:"2024",type:"exam",desc:"",builtin:true,fileData:null},
+  {id:'b3',title:"Principles of Electromagnetic Theory",course:"PHY 301",dept:"sci",year:"2023",type:"exam",desc:"",builtin:true,fileData:null},
+  {id:'b4',title:"Data Structures & Algorithms",course:"CSC 204",dept:"eng",year:"2024",type:"exam",desc:"",builtin:true,fileData:null},
+  {id:'b5',title:"Structural Analysis & Design",course:"CVE 302",dept:"eng",year:"2023",type:"exam",desc:"",builtin:true,fileData:null},
+  {id:'b6',title:"Financial Accounting & Reporting Standards",course:"ACC 201",dept:"comm",year:"2024",type:"exam",desc:"",builtin:true,fileData:null},
+  {id:'b7',title:"Human Anatomy — Musculoskeletal System",course:"ANA 201",dept:"med",year:"2023",type:"exam",desc:"",builtin:true,fileData:null},
+  {id:'b8',title:"Business Law & Commercial Transactions",course:"BUS 301",dept:"comm",year:"2023",type:"exam",desc:"",builtin:true,fileData:null},
+];
+
+function allQuestions(){ return [...builtinQs, ...uploadedQs]; }
+
+// ── ROUTING ──
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function showToast(msg,isError=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.borderColor=isError?'var(--error)':'var(--green)';
+  t.style.color=isError?'var(--error)':'#34D399';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── AUTH ──
+function handleLogin(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass =document.getElementById('loginPassword').value;
+  const msgEl=document.getElementById('loginMsg');
+  msgEl.innerHTML='';
+  if(!email||!pass) return msgEl.innerHTML='<div class="msg msg-error">⚠️ Please fill in all fields.</div>';
+  const user=users.find(u=>u.email===email&&u.password===pass);
+  if(!user) return msgEl.innerHTML='<div class="msg msg-error">❌ Invalid email or password.</div>';
+  currentUser=user;
+  localStorage.setItem('edu_current',JSON.stringify(user));
+  document.getElementById('navUser').textContent=`👋 Hello, ${user.firstName}`;
+  updateStats(); renderQuestions(allQuestions()); showPage('dashPage');
+  showToast(`Welcome back, ${user.firstName}! 🎉`);
+}
+
+function handleSignup(){
+  const first=document.getElementById('signupFirst').value.trim();
+  const last =document.getElementById('signupLast').value.trim();
+  const email=document.getElementById('signupEmail').value.trim();
+  const school=document.getElementById('signupSchool').value.trim();
+  const dept =document.getElementById('signupDept').value;
+  const pass =document.getElementById('signupPassword').value;
+  const msgEl=document.getElementById('signupMsg');
+  msgEl.innerHTML='';
+  if(!first||!last||!email||!school||!dept||!pass)
+    return msgEl.innerHTML='<div class="msg msg-error">⚠️ Please fill in all fields.</div>';
+  if(pass.length<6)
+    return msgEl.innerHTML='<div class="msg msg-error">🔑 Password must be at least 6 characters.</div>';
+  if(users.find(u=>u.email===email))
+    return msgEl.innerHTML='<div class="msg msg-error">📧 That email is already registered.</div>';
+  const newUser={firstName:first,lastName:last,email,school,dept,password:pass};
+  users.push(newUser);
+  localStorage.setItem('edu_users',JSON.stringify(users));
+  msgEl.innerHTML='<div class="msg msg-success">✅ Account created! Redirecting…</div>';
+  setTimeout(()=>{
+    document.getElementById('loginEmail').value=email;
+    document.getElementById('loginPassword').value='';
+    showPage('loginPage');
+    document.getElementById('signupMsg').innerHTML='';
+  },1400);
+}
+
+function handleLogout(){
+  currentUser=null;
+  localStorage.removeItem('edu_current');
+  document.getElementById('loginEmail').value='';
+  document.getElementById('loginPassword').value='';
+  document.getElementById('loginMsg').innerHTML='';
+  showPage('loginPage');
+  showToast('Logged out. See you soon! 👋');
+}
+
+// ── ADMIN AUTH ──
+function handleAdminLogin(){
+  const email=document.getElementById('adminEmail').value.trim();
+  const pass =document.getElementById('adminPassword').value;
+  const msgEl=document.getElementById('adminLoginMsg');
+  msgEl.innerHTML='';
+  if(!email||!pass) return msgEl.innerHTML='<div class="msg msg-error">⚠️ Fill in all fields.</div>';
+  if(email!==ADMIN_EMAIL||pass!==ADMIN_PASS)
+    return msgEl.innerHTML='<div class="msg msg-error">❌ Wrong admin credentials.</div>';
+  adminLogged=true;
+  localStorage.setItem('edu_admin','true');
+  renderAdminList(); updateAdminStats(); showPage('adminPage');
+  showToast('Welcome, Admin! 🛡️');
+}
+
+function handleAdminLogout(){
+  adminLogged=false;
+  localStorage.removeItem('edu_admin');
+  document.getElementById('adminEmail').value='';
+  document.getElementById('adminPassword').value='';
+  document.getElementById('adminLoginMsg').innerHTML='';
+  showPage('loginPage');
+  showToast('Admin logged out.');
+}
+
+// ── FILE HANDLING ──
+function handleFileSelect(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  selectedFile=file;
+  document.getElementById('filePreview').style.display='flex';
+  document.getElementById('filePreviewName').textContent=file.name;
+  document.getElementById('filePreviewSize').textContent=formatSize(file.size);
+  document.getElementById('uploadZone').style.borderColor='var(--green)';
+}
+function clearFile(){
+  selectedFile=null;
+  document.getElementById('fileInput').value='';
+  document.getElementById('filePreview').style.display='none';
+  document.getElementById('uploadZone').style.borderColor='';
+}
+function formatSize(bytes){
+  if(bytes<1024) return bytes+'B';
+  if(bytes<1048576) return (bytes/1024).toFixed(1)+'KB';
+  return (bytes/1048576).toFixed(1)+'MB';
+}
+
+// ── UPLOAD ──
+function handleUpload(){
+  const title =document.getElementById('uTitle').value.trim();
+  const course=document.getElementById('uCourse').value.trim();
+  const year  =document.getElementById('uYear').value.trim();
+  const dept  =document.getElementById('uDept').value;
+  const type  =document.getElementById('uType').value;
+  const desc  =document.getElementById('uDesc').value.trim();
+  const msgEl =document.getElementById('uploadMsg');
+  msgEl.innerHTML='';
+
+  if(!title||!course||!year||!dept)
+    return msgEl.innerHTML='<div class="msg msg-error">⚠️ Title, Course, Year and Department are required.</div>';
+
+  const save = (fileData, fileName) => {
+    const q={
+      id:'u'+Date.now(),
+      title, course, year, dept, type, desc,
+      builtin:false,
+      fileData: fileData||null,
+      fileName: fileName||null,
+      uploadedAt: new Date().toLocaleDateString()
+    };
+    uploadedQs.push(q);
+    // Store without base64 if too large (>4MB)
+    try{ localStorage.setItem('edu_questions',JSON.stringify(uploadedQs)); }
+    catch(e){
+      // If storage full, save without file data
+      const lite=uploadedQs.map(x=>({...x,fileData:null}));
+      localStorage.setItem('edu_questions',JSON.stringify(lite));
+      showToast('Note: File too large to store locally. Metadata saved.',true);
+    }
+    // Reset form
+    ['uTitle','uCourse','uYear','uDesc'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('uDept').value='';
+    document.getElementById('uType').value='exam';
+    clearFile();
+    renderAdminList(); updateAdminStats(); updateStats();
+    msgEl.innerHTML='<div class="msg msg-success">✅ Past question uploaded successfully!</div>';
+    setTimeout(()=>msgEl.innerHTML='',3000);
+    showToast(`"${title}" uploaded! ✅`);
+  };
+
+  if(selectedFile){
+    const reader=new FileReader();
+    reader.onload=e=>save(e.target.result, selectedFile.name);
+    reader.readAsDataURL(selectedFile);
+  } else {
+    save(null, null);
+  }
+}
+
+// ── ADMIN LIST ──
+function renderAdminList(){
+  const list=document.getElementById('adminList');
+  const all=allQuestions();
+  const uploaded=uploadedQs;
+  document.getElementById('adminListCount').textContent=`(${all.length} total)`;
+
+  if(!all.length){
+    list.innerHTML='<div class="empty" style="padding:40px 0;"><div class="empty-icon">📭</div><div>No questions yet.</div></div>';
+    return;
+  }
+  list.innerHTML='';
+  // Show uploaded first, then builtin
+  const display=[...uploadedQs].reverse().concat(builtinQs);
+  display.forEach(q=>{
+    const row=document.createElement('div');
+    row.className='admin-q-row';
+    row.innerHTML=`
+      <div class="admin-q-info">
+        <div class="admin-q-title">${q.title}</div>
+        <div class="admin-q-sub">${q.course} · ${q.year} · ${deptLabel[q.dept]||q.dept}
+          ${q.builtin?'<span style="color:var(--muted);margin-left:6px;">[built-in]</span>':'<span style="color:var(--amber);margin-left:6px;">[you]</span>'}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        ${!q.builtin?`<button class="btn btn-sm btn-outline" onclick="openEdit('${q.id}')">✏️</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteQ('${q.id}')">🗑️</button>`:''}
+      </div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function deleteQ(id){
+  if(!confirm('Delete this past question?')) return;
+  uploadedQs=uploadedQs.filter(q=>q.id!==id);
+  localStorage.setItem('edu_questions',JSON.stringify(uploadedQs));
+  renderAdminList(); updateAdminStats(); updateStats();
+  showToast('Question deleted.');
+}
+
+function openEdit(id){
+  const q=uploadedQs.find(x=>x.id===id);
+  if(!q) return;
+  document.getElementById('editId').value=id;
+  document.getElementById('editTitle').value=q.title;
+  document.getElementById('editCourse').value=q.course;
+  document.getElementById('editYear').value=q.year;
+  document.getElementById('editDept').value=q.dept;
+  document.getElementById('editType').value=q.type;
+  document.getElementById('editDesc').value=q.desc||'';
+  document.getElementById('editModal').classList.remove('hidden');
+}
+function closeModal(){ document.getElementById('editModal').classList.add('hidden'); }
+function saveEdit(){
+  const id=document.getElementById('editId').value;
+  const q=uploadedQs.find(x=>x.id===id);
+  if(!q) return;
+  q.title  =document.getElementById('editTitle').value.trim();
+  q.course =document.getElementById('editCourse').value.trim();
+  q.year   =document.getElementById('editYear').value.trim();
+  q.dept   =document.getElementById('editDept').value;
+  q.type   =document.getElementById('editType').value;
+  q.desc   =document.getElementById('editDesc').value.trim();
+  localStorage.setItem('edu_questions',JSON.stringify(uploadedQs));
+  closeModal(); renderAdminList(); updateAdminStats();
+  if(currentUser){ renderQuestions(allQuestions()); updateStats(); }
+  showToast('Question updated! ✅');
+}
+
+// ── STUDENT GRID ──
+function renderQuestions(list){
+  const grid=document.getElementById('questionsGrid');
+  const empty=document.getElementById('emptyState');
+  const count=document.getElementById('resultCount');
+  grid.innerHTML='';
+  if(!list.length){
+    grid.style.display='none'; empty.style.display='block';
+    count.textContent='0 results'; return;
+  }
+  grid.style.display='grid'; empty.style.display='none';
+  count.textContent=`${list.length} result${list.length!==1?'s':''} found`;
+  list.forEach(q=>{
+    const card=document.createElement('div');
+    card.className='q-card'+(q.builtin?'':' admin-card');
+    const dLabel=deptLabel[q.dept]||q.dept;
+    const tClass=tagMap[q.dept]||'tag-other';
+    card.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+        <span class="q-tag ${tClass}">${dLabel}</span>
+        ${!q.builtin?'<span style="font-size:.7rem;color:var(--amber);font-weight:600;">⭐ NEW</span>':''}
+      </div>
+      <div class="q-title">${q.title}</div>
+      <div class="q-meta">${q.course} &nbsp;·&nbsp; ${typeIcon[q.type]||'📄'} ${q.type.charAt(0).toUpperCase()+q.type.slice(1)}${q.desc?'<br><span style="margin-top:4px;display:block;">'+q.desc+'</span>':''}</div>
+      <div class="q-footer">
+        <span class="q-year">${q.year}</span>
+        <button class="btn btn-green btn-sm" onclick="downloadQ('${q.id}',this)">⬇ Download</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function filterQuestions(){
+  const term=document.getElementById('searchInput').value.toLowerCase();
+  const dept=document.getElementById('filterDept').value;
+  const year=document.getElementById('filterYear').value;
+  const type=document.getElementById('filterType').value;
+  const filtered=allQuestions().filter(q=>{
+    const m1=!term||q.title.toLowerCase().includes(term)||q.course.toLowerCase().includes(term);
+    const m2=!dept||q.dept===dept;
+    const m3=!year||q.year===year;
+    const m4=!type||q.type===type;
+    return m1&&m2&&m3&&m4;
+  });
+  renderQuestions(filtered);
+}
+
+function downloadQ(id,btn){
+  const q=allQuestions().find(x=>x.id===id);
+  if(!q) return;
+  btn.textContent='⏳ Preparing…';
+  btn.disabled=true; btn.style.opacity='.7';
+  setTimeout(()=>{
+    if(q.fileData){
+      // Real file download
+      const a=document.createElement('a');
+      a.href=q.fileData;
+      a.download=q.fileName||`${q.course}_${q.year}.pdf`;
+      a.click();
+    } else {
+      // Placeholder text download
+      const content=`EduVault — Past Question\n${'═'.repeat(50)}\n\nCourse: ${q.course}\nTitle:  ${q.title}\nYear:   ${q.year}\nType:   ${q.type}\nDept:   ${deptLabel[q.dept]||q.dept}\n${q.desc?'\nDescription: '+q.desc+'\n':''}\n${'─'.repeat(50)}\nDownloaded from EduVault by ${currentUser?.firstName||'Student'}\n`;
+      const blob=new Blob([content],{type:'text/plain'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url; a.download=`${q.course.replace(/\s+/g,'_')}_${q.year}.txt`;
+      a.click(); URL.revokeObjectURL(url);
+    }
+    btn.textContent='✅ Downloaded';
+    btn.style.background='linear-gradient(135deg,#059669,#34D399)';
+    showToast(`Downloaded "${q.course} ${q.year}" ✅`);
+    setTimeout(()=>{btn.textContent='⬇ Download';btn.style.background='';btn.disabled=false;btn.style.opacity='1';},2200);
+  },700);
+}
+
+// ── STATS ──
+function updateStats(){
+  const all=allQuestions();
+  document.getElementById('statTotal').textContent=all.length;
+  document.getElementById('statUploaded').textContent=uploadedQs.length;
+}
+function updateAdminStats(){
+  document.getElementById('aStatTotal').textContent=allQuestions().length;
+  document.getElementById('aStatMine').textContent=uploadedQs.length;
+  document.getElementById('aStatUsers').textContent=users.length;
+}
+
+// ── DRAG & DROP ──
+const zone=document.getElementById('uploadZone');
+if(zone){
+  zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag');});
+  zone.addEventListener('dragleave',()=>zone.classList.remove('drag'));
+  zone.addEventListener('drop',e=>{
+    e.preventDefault(); zone.classList.remove('drag');
+    const file=e.dataTransfer.files[0];
+    if(file){ selectedFile=file; document.getElementById('fileInput').files=e.dataTransfer.files;
+      document.getElementById('filePreview').style.display='flex';
+      document.getElementById('filePreviewName').textContent=file.name;
+      document.getElementById('filePreviewSize').textContent=formatSize(file.size);
+      zone.style.borderColor='var(--green)';
+    }
+  });
+}
+
+// Close modal on overlay click
+document.getElementById('editModal').addEventListener('click',function(e){
+  if(e.target===this) closeModal();
+});
+
+// ── INIT ──
+(function init(){
+  updateStats();
+  if(adminLogged){ renderAdminList(); updateAdminStats(); showPage('adminPage'); return; }
+  if(currentUser){
+    document.getElementById('navUser').textContent=`👋 Hello, ${currentUser.firstName}`;
+    renderQuestions(allQuestions()); showPage('dashPage'); return;
+  }
+})();
+</script>
+</body>
+</html>
